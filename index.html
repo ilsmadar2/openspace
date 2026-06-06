@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>מרחב פתוח - משחק חברתי</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&family=Varela+Round&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Rubik', 'Varela Round', sans-serif;
+            background-color: #090d16;
+            background-image: radial-gradient(at 50% 0%, #1e1b4b 0px, transparent 50%),
+                              radial-gradient(at 0% 100%, #0f172a 0px, transparent 50%);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        
+        /* Smooth Custom Transitions */
+        .screen-fade { 
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                        transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .hidden-screen { display: none !important; opacity: 0; transform: translateY(10px); }
+        .active-screen { display: flex !important; opacity: 1; transform: translateY(0); }
+
+        /* Mature Flat & Floating Button Style with Dark Soft Shadows */
+        .btn-friendly {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+        .btn-friendly:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Interactive Card Hover States */
+        .interactive-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .interactive-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 24px -10px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Narrative Dialogue Bubble Styles */
+        .story-text-box {
+            background-color: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            text-align: right;
+            margin-top: 1rem;
+        }
+        .story-text-box::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            right: 40px;
+            width: 24px;
+            height: 24px;
+            background-color: #1e293b;
+            border-top: 2px solid #334155;
+            border-right: 2px solid #334155;
+            transform: rotate(-45deg);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:justify-center p-2 sm:p-4 text-slate-100">
+
+    <!-- HEADER -->
+    <header class="w-full max-w-4xl flex justify-between items-center mb-4 bg-slate-900/80 backdrop-blur-md p-4 rounded-3xl shadow-lg border border-slate-800 shrink-0">
+        <button onclick="resetGame()" class="flex items-center gap-3 group focus:outline-none bg-slate-800/50 p-2 pr-4 pl-4 rounded-2xl hover:bg-slate-800 transition-all border border-slate-700/50 cursor-pointer">
+            <div class="w-8 h-8 bg-indigo-500/20 rounded-lg flex items-center justify-center shadow-inner">
+                <i data-lucide="compass" class="w-5 h-5 text-indigo-400"></i>
+            </div>
+            <span class="font-bold text-lg text-slate-200 tracking-wide">המשחק שלי</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+            <button onclick="openAdultModal()" class="px-4 py-2 text-sm font-semibold text-slate-300 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl transition-all flex items-center gap-2 border border-slate-700 cursor-pointer">
+                <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
+                <span class="hidden xs:inline">איך משחקים?</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="w-full max-w-4xl bg-slate-900/95 rounded-[2.5rem] shadow-2xl border-4 border-slate-800/80 flex-grow flex flex-col overflow-hidden relative min-h-[620px] mb-4">
+        
+        <!-- SCREEN 1: Welcome -->
+        <section id="screen-welcome" class="screen-fade active-screen flex-col h-full p-6 sm:p-12 justify-center items-center text-center">
+            <div class="flex justify-center gap-6 mb-8">
+                <div class="w-20 h-20 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl flex items-center justify-center animate-float shadow-lg">
+                    <i data-lucide="help-circle" class="w-10 h-10 text-indigo-400"></i>
+                </div>
+                <div class="w-24 h-24 bg-violet-500/10 border border-violet-500/20 rounded-3xl flex items-center justify-center animate-float shadow-lg" style="animation-delay: 0.5s">
+                    <i data-lucide="heart-handshake" class="w-12 h-12 text-violet-400"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl sm:text-6xl font-black text-white mb-6 tracking-tight">מרחב פתוח</h1>
+            <p class="text-xl sm:text-2xl text-slate-300 font-light mb-12 max-w-2xl leading-relaxed">
+                בואו נשחק ונלמד איך לפתור בעיות בהפסקה ובכיתה! נבחר דמות, נגלה מה קרה לה, ונעזור לה לבחור את הדרך הכי טובה.
+            </p>
+            
+            <button onclick="goToScreen('character-selection')" class="btn-friendly w-full max-w-sm py-5 px-8 bg-indigo-600 text-white font-bold text-2xl rounded-[2rem] border-b-[6px] border-indigo-800 hover:bg-indigo-500 flex justify-center items-center gap-3 mx-auto">
+                בואו נתחיל! <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 2: Character Selection -->
+        <section id="screen-character-selection" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-black text-white">מי תרצו להיות היום?</h2>
+                <p class="text-lg text-slate-400 mt-2">בחרו את הילד או הילדה שתרצו לעזור להם בסיפור:</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 flex-grow content-center" id="char-selection-grid">
+                <!-- Injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- SCREEN 3: Story Selection -->
+        <section id="screen-story-selection" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 flex-grow">
+            <div class="text-center mb-6 shrink-0">
+                <h2 class="text-3xl sm:text-4xl font-black text-white">איזה סיפור נשחק?</h2>
+                <p class="text-lg text-slate-400 mt-2">בחרו מקרה שקורה הרבה בבית הספר:</p>
+            </div>
+
+            <!-- Scrollable container for the 6 stories -->
+            <div class="overflow-y-auto pr-2 pb-4 -mr-2" style="max-height: 50vh;">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="story-selection-grid">
+                    <!-- Injected via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: Story Intro -->
+        <section id="screen-story-intro" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center">
+            <div id="scene-intro-icon" class="text-7xl mb-4 animate-float"></div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center">
+                <div class="story-text-content">
+                    <p id="story-intro-text" class="text-xl sm:text-2xl font-normal text-slate-200 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <button onclick="goToScreen('story-event')" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl rounded-2xl border-b-[6px] border-indigo-800 flex justify-center items-center gap-2">
+                מה קרה אחר כך? <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 5: Story Event -->
+        <section id="screen-story-event" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center">
+            <div id="scene-event-icon" class="text-7xl mb-4">🤔</div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center !border-rose-900/40 !bg-slate-800/90">
+                <div class="story-text-content">
+                    <p id="story-event-text" class="text-xl sm:text-2xl font-medium text-rose-200 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <button onclick="goToScreen('emotion-question')" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xl rounded-2xl border-b-[6px] border-rose-800 flex justify-center items-center gap-2">
+                איך אנחנו מרגישים? <i data-lucide="compass" class="w-5 h-5"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 6: Emotion Question -->
+        <section id="screen-emotion-question" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-6">
+                <h2 id="emotion-prompt-text" class="text-3xl sm:text-4xl font-black text-white">מה מרגישים עכשיו?</h2>
+                <p class="text-lg text-slate-400 mt-2">מותר להרגיש הכל! סמנו את הרגש שהכי מתאים לעכשיו:</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 flex-grow content-center">
+                <button onclick="selectEmotion('מאוכזב ועצוב')" class="btn-friendly bg-slate-800 hover:bg-slate-750 border border-slate-700/60 hover:border-amber-500 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-20 h-20 bg-amber-500/10 rounded-2xl flex items-center justify-center text-5xl group-hover:scale-105 transition-transform">😢</div>
+                    <span class="font-bold text-xl text-slate-200">מאוכזב ועצוב</span>
+                </button>
+                <button onclick="selectEmotion('נעלב ופגוע')" class="btn-friendly bg-slate-800 hover:bg-slate-750 border border-slate-700/60 hover:border-rose-500 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-20 h-20 bg-rose-500/10 rounded-2xl flex items-center justify-center text-5xl group-hover:scale-105 transition-transform">😳</div>
+                    <span class="font-bold text-xl text-slate-200">נעלב ופגוע</span>
+                </button>
+                <button onclick="selectEmotion('ממש כועס')" class="btn-friendly bg-slate-800 hover:bg-slate-750 border border-slate-700/60 hover:border-red-500 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-20 h-20 bg-red-500/10 rounded-2xl flex items-center justify-center text-5xl group-hover:scale-105 transition-transform">😡</div>
+                    <span class="font-bold text-xl text-slate-200">ממש כועס</span>
+                </button>
+                <button onclick="selectEmotion('לחוץ ודואג')" class="btn-friendly bg-slate-800 hover:bg-slate-750 border border-slate-700/60 hover:border-indigo-500 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-20 h-20 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-5xl group-hover:scale-105 transition-transform">😰</div>
+                    <span class="font-bold text-xl text-slate-200">לחוץ ודואג</span>
+                </button>
+            </div>
+
+            <div id="emotion-feedback" class="text-center font-medium text-xl text-emerald-300 bg-emerald-950/30 p-6 rounded-2xl border border-emerald-800/40 hidden mb-6"></div>
+
+            <div id="emotion-next-step" class="mt-auto hidden flex-col items-center gap-4">
+                <button onclick="goToScreen('action-question')" class="btn-friendly w-full max-w-sm py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl rounded-2xl border-b-[6px] border-indigo-800">
+                    נמשיך ונבחר מה לעשות
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 7: Action Question -->
+        <section id="screen-action-question" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-black text-white">מה כדאי לעשות עכשיו?</h2>
+                <p class="text-lg text-slate-400 mt-2">לכל בחירה שלנו יש תוצאה. איך תרצו לפתור את הבעיה?</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow content-center" id="actions-grid">
+                <!-- Actions injected via JS -->
+            </div>
+        </section>
+
+        <!-- SCREEN 8: Consequence -->
+        <section id="screen-consequence" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center justify-center">
+            <div id="scene-consequence-icon" class="text-6xl mb-4"></div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center !bg-slate-850 !border-slate-700">
+                <div class="story-text-content">
+                    <p id="consequence-text" class="text-xl sm:text-2xl font-normal text-slate-200 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div id="consequence-reflection" class="w-full max-w-2xl mt-6 bg-slate-800/80 border-2 border-slate-700 p-6 rounded-[2rem] hidden text-center shadow-lg">
+                <p class="font-bold text-xl text-slate-100 mb-6">רגע, חושבים... האם זה עזר לפתור את הבעיה בצורה טובה?</p>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="goToScreen('try-again')" class="btn-friendly py-3 px-8 bg-slate-700 border border-slate-600 hover:bg-slate-600 rounded-xl font-bold text-lg text-white">
+                        לא ממש... בואו ננסה דרך אחרת
+                    </button>
+                </div>
+            </div>
+
+            <button id="consequence-next-btn" onclick="goToScreen('child-summary')" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xl rounded-2xl border-b-[6px] border-emerald-800 hidden">
+                כל הכבוד! סיימנו בהצלחה <i data-lucide="star" class="w-5 h-5 inline mb-1 mr-1"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 9: Try Again -->
+        <section id="screen-try-again" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-black text-white">תמיד אפשר לתקן!</h2>
+                <p class="text-lg text-slate-400 mt-2">כולנו עושים טעויות וזה טבעי. בואו נבחר דרך חכמה יותר שתעזור לנו:</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 flex-grow content-center max-w-2xl mx-auto w-full" id="try-again-grid">
+                <!-- Try again actions injected via JS -->
+            </div>
+        </section>
+
+        <!-- SCREEN 10: Better Outcome (Resolution) -->
+        <section id="screen-better-outcome" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center">
+            <div class="text-6xl mb-4 animate-float">✨</div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center !border-emerald-800/40 !bg-slate-850">
+                <div class="story-text-content">
+                    <p id="better-outcome-text" class="text-xl sm:text-2xl font-bold text-emerald-200 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <button onclick="goToScreen('child-summary')" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xl rounded-2xl border-b-[6px] border-emerald-800">
+                איזה יופי! סיום <i data-lucide="award" class="w-5 h-5 inline mb-1 mr-1"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 11: Summary -->
+        <section id="screen-child-summary" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 text-center justify-center items-center">
+            <div class="w-24 h-24 bg-indigo-500/10 border border-indigo-500/25 rounded-3xl flex items-center justify-center mb-8 animate-float">
+                <i data-lucide="shield-check" class="w-14 h-14 text-indigo-400"></i>
+            </div>
+            
+            <h2 class="text-4xl font-black text-white mb-6">הייתם אלופים!</h2>
+            <p class="text-xl text-slate-300 mb-12 max-w-2xl leading-relaxed">
+                למדנו שעצירה קטנה לחשוב עוזרת לנו לבחור טוב יותר. גם אם אנחנו כועסים או נעלבים, אנחנו תמיד יכולים להשתמש במילים שלנו, לשתף או לבקש עזרה כדי לפתור את הבעיה בדרך חכמה וחברית.
+            </p>
+
+            <button onclick="resetGame()" class="btn-friendly py-5 px-8 bg-indigo-600 text-white font-bold text-xl rounded-[2rem] border-b-[6px] border-indigo-800 hover:bg-indigo-500">
+                שחקו שוב בסיפור אחר
+            </button>
+        </section>
+    </main>
+
+    <!-- Advisor Guidance Modal -->
+    <div id="adult-guide-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 rounded-[2.5rem] border border-slate-800 max-w-lg w-full p-8 shadow-2xl relative text-right">
+            <button onclick="closeAdultModal()" class="absolute top-6 left-6 p-2 bg-slate-800 hover:bg-slate-700 rounded-full text-slate-300">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-3 border-b-2 border-slate-800 pb-4 mb-6">
+                <i data-lucide="book-open" class="w-8 h-8 text-indigo-400"></i>
+                <h2 class="text-2xl font-black text-slate-100">איך המשחק עובד?</h2>
+            </div>
+            <div class="text-slate-300 text-lg mb-6 leading-relaxed space-y-4">
+                <p>המשחק עוזר לילדים לתרגל פתרון בעיות חברתיות בבית הספר בצורה בטוחה.</p>
+                <ul class="list-none space-y-4 font-normal bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                    <li class="flex gap-3"><i data-lucide="heart" class="w-5 h-5 text-indigo-400 shrink-0 mt-1"></i> <strong>זיהוי רגשות:</strong> הילד מבין שמותר להרגיש הכל, וכל הרגשות מקובלים.</li>
+                    <li class="flex gap-3"><i data-lucide="zap" class="w-5 h-5 text-indigo-400 shrink-0 mt-1"></i> <strong>בחירת דרך פעולה:</strong> הילד רואה שלבחירה אימפולסיבית יש תוצאה פחות טובה, ולומד לתקן דרך בחירות חכמות ומכילות.</li>
+                </ul>
+            </div>
+            <button onclick="closeAdultModal()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl rounded-2xl btn-friendly border-b-4 border-indigo-800">
+                הבנתי, תודה
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Web Audio Synthesizer (Optional sound effects) ---
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+        function playTone(freq, type, duration, vol = 0.08) {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+        const sfx = {
+            click: () => playTone(400, 'sine', 0.1),
+            success: () => { playTone(500, 'triangle', 0.1); setTimeout(() => playTone(600, 'triangle', 0.2), 100); },
+            wrong: () => { playTone(200, 'sine', 0.2); setTimeout(() => playTone(150, 'sine', 0.3), 150); }
+        };
+
+        // --- Data & State ---
+        const state = {
+            charId: null,
+            storyId: null,
+            charObj: null,
+            storyObj: null
+        };
+
+        const characters = [
+            { id: 'roi', name: 'רועי', color: '#6366f1', gender: 'm', emoji: '👦', role: 'אוהב מחשבים ומדע' },
+            { id: 'lian', name: 'ליאן', color: '#ec4899', gender: 'f', emoji: '👧', role: 'אוהבת לצייר וליצור' },
+            { id: 'alon', name: 'אלון', color: '#14b8a6', gender: 'm', emoji: '🧢', role: 'רץ מהר ואוהב ספורט' },
+            { id: 'yasmin', name: 'יסמין', color: '#10b981', gender: 'f', emoji: '🎒', role: 'חכמה ואוהבת לקרוא' }
+        ];
+
+        // The 6 Stories Catalog
+        const stories = {
+            recess: {
+                id: 'recess',
+                title: 'הכדור בהפסקה',
+                desc: 'כשילדים אחרים לא מרשים לנו לשחק איתם.',
+                emoji: '⚽',
+                bgClass: 'bg-blue-500/20 border-blue-500/40 text-blue-100', // Styling for icon
+                intro: (n, isF) => isF 
+                    ? `${n} ראתה קבוצת ילדות משחקת בכדור במגרש. היא מאוד אהבה את המשחק הזה ורצתה להצטרף אליהן.`
+                    : `${n} ראה קבוצת ילדים משחקת בכדור במגרש. הוא מאוד אהב את המשחק הזה ורצה להצטרף אליהם.`,
+                event: (n, isF) => isF
+                    ? `כש-${n} ביקשה להצטרף, אחת הילדות אמרה לה: "אי אפשר, אנחנו כבר באמצע המשחק ואין מקום."`
+                    : `כש-${n} ביקש להצטרף, אחד הילדים אמר לו: "אי אפשר, אנחנו כבר באמצע המשחק ואין מקום."`,
+                bad1: { 
+                    title: 'לחטוף את הכדור בכוח', icon: 'zap', type: 'bad',
+                    text: (n, isF) => isF ? `${n} כעסה מאוד, חטפה את הכדור והתחילה לצעוק עליהן שהן לא חברות.` : `${n} כעס מאוד, חטף את הכדור והתחיל לצעוק עליהם שהם לא חברים.`,
+                    result: (n, isF) => isF ? `הילדות כעסו בחזרה ונוצר ריב גדול. ${n} נשארה בלי משחק ובלי חברות לשחק איתן היום.` : `הילדים כעסו בחזרה ונוצר ריב גדול. ${n} נשאר בלי משחק ובלי חברים לשחק איתם היום.`
+                },
+                bad2: { 
+                    title: 'להיעלב ולשבת לבד', icon: 'frown', type: 'bad',
+                    text: (n, isF) => isF ? `${n} ממש נעלבה, הלכה לשבת לבד בצד ולא דיברה עם אף אחד כל ההפסקה.` : `${n} ממש נעלב, הלך לשבת לבד בצד ולא דיבר עם אף אחד כל ההפסקה.`,
+                    result: (n, isF) => isF ? `${n} נשארה לבד כל ההפסקה והרגישה מאוד עצובה. אף אחד לא ידע בכלל למה היא בצד.` : `${n} נשאר לבד כל ההפסקה והרגיש מאוד עצוב. אף אחד לא ידע בכלל למה הוא בצד.`
+                },
+                good1: { 
+                    title: 'לבקש להצטרף בתור הבא', icon: 'message-circle', type: 'good',
+                    text: (n, isF) => isF ? `${n} הציעה: "אולי אוכל להצטרף אליכן במשחק הבא או כשמישהי תתעייף?"` : `${n} הציע: "אולי אוכל להצטרף אליכם במשחק הבא או כשמישהו יתעייף?"`,
+                    result: (n, isF) => isF ? `הילדות הסכימו מיד! ${n} חיכתה קצת, ואז הצטרפה וכולן נהנו לשחק ביחד.` : `הילדים הסכימו מיד! ${n} חיכה קצת, ואז הצטרף וכולם נהנו לשחק ביחד.`
+                },
+                good2: { 
+                    title: 'לארגן משחק עם חברים אחרים', icon: 'users', type: 'good',
+                    text: (n, isF) => isF ? `${n} החליטה לא לוותר. היא לקחה כדור אחר והזמינה ילדות נוספות למשחק חדש.` : `${n} החליט לא לוותר. הוא לקח כדור אחר והזמין ילדים נוספים למשחק חדש.`,
+                    result: (n, isF) => isF ? `היוזמה הצליחה! מהר מאוד התאספה קבוצה חדשה, ו-${n} נהנתה ממשחק מצוין עם חברות חדשות.` : `היוזמה הצליחה! מהר מאוד התאספה קבוצה חדשה, ו-${n} נהנה ממשחק מצוין עם חברים חדשים.`
+                }
+            },
+            test: {
+                id: 'test',
+                title: 'המבחן בכיתה',
+                desc: 'כשחבר טוב מבקש שנגלה לו תשובה במבחן.',
+                emoji: '📝',
+                bgClass: 'bg-rose-500/20 border-rose-500/40 text-rose-100',
+                intro: (n, isF) => isF 
+                    ? `היה היום מבחן חשוב בחשבון. ${n} התכוננה אליו המון בבית והצליחה לענות על כל השאלות.`
+                    : `היה היום מבחן חשוב בחשבון. ${n} התכונן אליו המון בבית והצליח לענות על כל השאלות.`,
+                event: (n, isF) => isF
+                    ? `לפתע חבר מהכיתה לוחש לה: "בבקשה תגלי לי מה התשובה! לא למדתי ואני לא יודע כלום!"`
+                    : `לפתע חבר מהכיתה לוחש לו: "בבקשה תגלה לי מה התשובה! לא למדתי ואני לא יודע כלום!"`,
+                bad1: { 
+                    title: 'לצעוק עליו שיפסיק', icon: 'zap', type: 'bad',
+                    text: (n, isF) => isF ? `${n} נלחצה והתחילה לצעוק עליו באמצע השיעור שיעזוב אותה בשקט.` : `${n} נלחץ והתחיל לצעוק עליו באמצע השיעור שיעזוב אותו בשקט.`,
+                    result: (n, isF) => `המורה שמע את הצעקות, כעס מאוד על הרעש באמצע מבחן, ולקח לשניהם את טופס הבחינה.`
+                },
+                bad2: { 
+                    title: 'להראות לו את התשובה', icon: 'ghost', type: 'bad',
+                    text: (n, isF) => isF ? `${n} פחדה שהוא לא יהיה חבר שלה יותר, והזיזה את הדף כדי שהוא יוכל להעתיק.` : `${n} פחד שהוא לא יהיה חבר שלו יותר, והזיז את הדף כדי שהוא יוכל להעתיק.`,
+                    result: (n, isF) => `המורה ראה שהם מעתיקים, ופסל לשניהם את המבחן. הם היו צריכים להסביר את זה להורים.`
+                },
+                good1: { 
+                    title: 'ללחוש: "אעזור לך אחר כך"', icon: 'message-circle', type: 'good',
+                    text: (n, isF) => isF ? `${n} לחשה לו בשקט: "אסור לי לגלות, אבל אני מבטיחה לעזור לך ללמוד למבחן החוזר בהפסקה."` : `${n} לחש לו בשקט: "אסור לי לגלות, אבל אני מבטיח לעזור לך ללמוד למבחן החוזר בהפסקה."`,
+                    result: (n, isF) => isF ? `החבר הבין. בהפסקה ${n} ישבה איתו, תמכה בו והסבירה לו את החומר ברוגע.` : `החבר הבין. בהפסקה ${n} ישב איתו, תמך בו והסביר לו את החומר ברוגע.`
+                },
+                good2: { 
+                    title: 'להסתיר את הדף בשקט', icon: 'shield', type: 'good',
+                    text: (n, isF) => isF ? `${n} שמה את היד על הדף, לא ענתה, והמשיכה את המבחן שלה בריכוז.` : `${n} שם את היד על הדף, לא ענה, והמשיך את המבחן שלו בריכוז.`,
+                    result: (n, isF) => isF ? `החבר הבין שהיא לא יכולה לעזור עכשיו. ${n} שמרה על החוקים וסיימה את המבחן בהצלחה.` : `החבר הבין שהוא לא יכול לעזור עכשיו. ${n} שמר על החוקים וסיים את המבחן בהצלחה.`
+                }
+            },
+            group_work: {
+                id: 'group_work',
+                title: 'עבודה משותפת',
+                desc: 'כשאנחנו עובדים עם ילד שלא עוזר לנו במשימה.',
+                emoji: '🎨',
+                bgClass: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-100',
+                intro: (n, isF) => isF
+                    ? `המורה חילקה את הכיתה לעבודה בזוגות. ${n} הייתה צריכה להכין פוסטר יחד עם ילד אחר מהכיתה.`
+                    : `המורה חילק את הכיתה לעבודה בזוגות. ${n} היה צריך להכין פוסטר יחד עם ילד אחר מהכיתה.`,
+                event: (n, isF) => isF
+                    ? `אחרי כמה דקות, הילד השני הוציא צעצוע והתחיל לשחק. הוא אמר לה: "תעשי את הכל לבד, אין לי כוח לזה עכשיו."`
+                    : `אחרי כמה דקות, הילד השני הוציא צעצוע והתחיל לשחק. הוא אמר לו: "תעשה את הכל לבד, אין לי כוח לזה עכשיו."`,
+                bad1: {
+                    title: 'להתעצבן ולקרוע את הדף', icon: 'zap', type: 'bad',
+                    text: (n, isF) => isF ? `${n} התעצבנה מאוד, קימטה את הפוסטר ואמרה לו שהוא חצוף.` : `${n} התעצבן מאוד, קימט את הפוסטר ואמר לו שהוא חצוף.`,
+                    result: (n, isF) => isF ? `שניהם קיבלו ציון נמוך, והמורה כעסה על ההתנהגות של שניהם בכיתה.` : `שניהם קיבלו ציון נמוך, והמורה כעס על ההתנהגות של שניהם בכיתה.`
+                },
+                bad2: {
+                    title: 'לעשות הכל לבד ולשתוק', icon: 'frown', type: 'bad',
+                    text: (n, isF) => isF ? `${n} לא אמרה כלום ועשתה את כל העבודה בעצמה, למרות שהרגישה מנוצלת ועצובה.` : `${n} לא אמר כלום ועשה את כל העבודה בעצמו, למרות שהרגיש מנוצל ועצוב.`,
+                    result: (n, isF) => isF ? `הפוסטר היה מוכן, אבל ${n} הרגישה תסכול כל היום כי זה לא היה הוגן.` : `הפוסטר היה מוכן, אבל ${n} הרגיש תסכול כל היום כי זה לא היה הוגן.`
+                },
+                good1: {
+                    title: 'להציע חלוקת תפקידים', icon: 'message-circle', type: 'good',
+                    text: (n, isF) => isF ? `${n} הסבירה לו: "זה לא הוגן שאעבוד לבד. בוא תבחר חלק אחד שאתה רוצה לצייר ואני אעשה את השאר."` : `${n} הסביר לו: "זה לא הוגן שאעבוד לבד. בוא תבחר חלק אחד שאתה רוצה לצייר ואני אעשה את השאר."`,
+                    result: (n, isF) => isF ? `הילד הבין שהיא צודקת, בחר משימה קטנה והם סיימו את העבודה יחד באווירה טובה.` : `הילד הבין שהוא צודק, בחר משימה קטנה והם סיימו את העבודה יחד באווירה טובה.`
+                },
+                good2: {
+                    title: 'לבקש עזרה מהמורה', icon: 'hand-heart', type: 'good',
+                    text: (n, isF) => isF ? `${n} הרימה אצבע וקראה למורה כדי שתעזור להם לחלק את המשימות ביניהם בצורה שווה.` : `${n} הרים אצבע וקרא למורה כדי שתעזור להם לחלק את המשימות ביניהם בצורה שווה.`,
+                    result: (n, isF) => isF ? `המורה ניגשה, עודדה את הילד השני להשתתף, ועזרה להם לעבוד יחד בשיתוף פעולה.` : `המורה ניגש, עודד את הילד השני להשתתף, ועזר להם לעבוד יחד בשיתוף פעולה.`
+                }
+            },
+            secret: {
+                id: 'secret',
+                title: 'הסוד שברח',
+                desc: 'כשמישהו מספר סוד שביקשנו לשמור.',
+                emoji: '🤫',
+                bgClass: 'bg-purple-500/20 border-purple-500/40 text-purple-100',
+                intro: (n, isF) => isF
+                    ? `${n} סיפרה לחברה טובה שלה סוד שקרה לה בבית. היא ביקשה ממנה לא לגלות לאף אחד.`
+                    : `${n} סיפר לחבר טוב שלו סוד שקרה לו בבית. הוא ביקש ממנו לא לגלות לאף אחד.`,
+                event: (n, isF) => isF
+                    ? `בהפסקה הגדולה, ${n} עברה ליד הברזייה ושמעה את החברה מספרת את הסוד שלה לעוד בנות מהכיתה.`
+                    : `בהפסקה הגדולה, ${n} עבר ליד הברזייה ושמע את החבר מספר את הסוד שלו לעוד בנים מהכיתה.`,
+                bad1: {
+                    title: 'לספר עליו סודות בחזרה', icon: 'zap', type: 'bad',
+                    text: (n, isF) => isF ? `${n} כעסה מאוד והלכה לצעוק לכולם סודות מביכים שהיא ידעה על אותה חברה כנקמה.` : `${n} כעס מאוד והלך לצעוק לכולם סודות מביכים שהוא ידע על אותו חבר כנקמה.`,
+                    result: (n, isF) => isF ? `שתי הילדות רבו ריב גדול, שתיהן נפגעו נורא והחברות שלהן נהרסה לגמרי.` : `שני הילדים רבו ריב גדול, שניהם נפגעו נורא והחברות שלהם נהרסה לגמרי.`
+                },
+                bad2: {
+                    title: 'לברוח הביתה בבכי', icon: 'frown', type: 'bad',
+                    text: (n, isF) => isF ? `${n} הרגישה שכולם צוחקים עליה. היא ברחה לשירותים ובכתה שם עד סוף היום בלי להגיד כלום.` : `${n} הרגיש שכולם צוחקים עליו. הוא ברח לשירותים ובכה שם עד סוף היום בלי להגיד כלום.`,
+                    result: (n, isF) => isF ? `אף אחד לא ידע למה היא נעלמה, והיא נשארה עם הרגשה רעה לבד.` : `אף אחד לא ידע למה הוא נעלם, והוא נשאר עם הרגשה רעה לבד.`
+                },
+                good1: {
+                    title: 'לומר שזה פוגע', icon: 'message-circle', type: 'good',
+                    text: (n, isF) => isF ? `${n} קראה לחברה הצידה ואמרה: "זה מאוד מעליב שגילית את הסוד שלי. סמכתי עלייך שלא תספרי."` : `${n} קרא לחבר הצידה ואמר: "זה מאוד מעליב שגילית את הסוד שלי. סמכתי עליך שלא תספר."`,
+                    result: (n, isF) => isF ? `החברה הבינה שהיא עשתה טעות, ביקשה סליחה והבטיחה לא לעשות זאת שוב.` : `החבר הבין שהוא עשה טעות, ביקש סליחה והבטיח לא לעשות זאת שוב.`
+                },
+                good2: {
+                    title: 'לפנות ליועצת או מחנכת', icon: 'hand-heart', type: 'good',
+                    text: (n, isF) => isF ? `${n} הלכה ליועצת בית הספר כדי לשתף אותה שהיא מרגישה נבגדת וזקוקה לעזרה.` : `${n} הלך ליועץ בית הספר כדי לשתף אותו שהוא מרגיש נבגד וזקוק לעזרה.`,
+                    result: (n, isF) => isF ? `היועצת עזרה לה להירגע, ודיברה יחד איתן כדי לפתור את המצב וללמד על כבוד לחברים.` : `היועץ עזר לו להירגע, ודיבר יחד איתם כדי לפתור את המצב וללמד על כבוד לחברים.`
+                }
+            },
+            whatsapp: {
+                id: 'whatsapp',
+                title: 'בקבוצת הכיתה',
+                desc: 'כשכותבים משהו פוגעני בהודעות.',
+                emoji: '📱',
+                bgClass: 'bg-teal-500/20 border-teal-500/40 text-teal-100',
+                intro: (n, isF) => isF
+                    ? `אחר הצהריים בבית, ${n} הסתכלה בטלפון וראתה שיש הרבה הודעות חדשות בקבוצת הכיתה.`
+                    : `אחר הצהריים בבית, ${n} הסתכל בטלפון וראה שיש הרבה הודעות חדשות בקבוצת הכיתה.`,
+                event: (n, isF) => isF
+                    ? `היא ראתה שילד אחד מהכיתה כתב עליה שם משהו מעליב ממש, ועוד כמה ילדים שלחו סמיילים צוחקים.`
+                    : `הוא ראה שילד אחד מהכיתה כתב עליו שם משהו מעליב ממש, ועוד כמה ילדים שלחו סמיילים צוחקים.`,
+                bad1: {
+                    title: 'להחזיר בקללות לקבוצה', icon: 'zap', type: 'bad',
+                    text: (n, isF) => isF ? `${n} התעצבנה והתחילה לשלוח בקבוצה קללות ומילים לא יפות בחזרה לילד שכתב.` : `${n} התעצבן והתחיל לשלוח בקבוצה קללות ומילים לא יפות בחזרה לילד שכתב.`,
+                    result: (n, isF) => `הקבוצה הפכה למקום של מריבות בלתי פוסקות, והמורה נאלצה לחסום את כולם מלכתוב.`
+                },
+                bad2: {
+                    title: 'לעזוב את הקבוצה בשקט', icon: 'frown', type: 'bad',
+                    text: (n, isF) => isF ? `${n} יצאה מיד מהקבוצה, כיבתה את הטלפון ולא רצתה לבוא לבית הספר למחרת מרוב בושה.` : `${n} יצא מיד מהקבוצה, כיבה את הטלפון ולא רצה לבוא לבית הספר למחרת מרוב בושה.`,
+                    result: (n, isF) => isF ? `היא הפסידה הודעות חשובות והרגישה מנותקת, והילד הפוגע אפילו לא הבין שמשהו קרה.` : `הוא הפסיד הודעות חשובות והרגיש מנותקת, והילד הפוגע אפילו לא הבין שמשהו קרה.`
+                },
+                good1: {
+                    title: 'לכתוב בפרטי שימחק', icon: 'message-circle', type: 'good',
+                    text: (n, isF) => isF ? `${n} כתבה לאותו ילד הודעה בפרטי: "ההודעה שלך מול כולם פגעה בי. בבקשה תמחק אותה."` : `${n} כתב לאותו ילד הודעה בפרטי: "ההודעה שלך מול כולם פגעה בי. בבקשה תמחק אותה."`,
+                    result: (n, isF) => isF ? `הילד קרא, הבין שהוא הגזים, מחק את ההודעה מהקבוצה והתנצל בפניה.` : `הילד קרא, הבין שהוא הגזים, מחק את ההודעה מהקבוצה והתנצל בפניו.`
+                },
+                good2: {
+                    title: 'לשתף מבוגר אחראי', icon: 'hand-heart', type: 'good',
+                    text: (n, isF) => isF ? `${n} הראתה מיד את ההודעה להורים שלה, והם החליטו לכתוב הודעה מסודרת למחנכת.` : `${n} הראה מיד את ההודעה להורים שלו, והם החליטו לכתוב הודעה מסודרת למחנכת.`,
+                    result: (n, isF) => `המחנכת העבירה בבוקר שיעור חשוב על כבוד ברשת, וטיפלה במקרה בצורה נעימה ורגועה.`
+                }
+            },
+            lunch: {
+                id: 'lunch',
+                title: 'האוכל בהפסקה',
+                desc: 'שמישהו לועג למה שהבאנו לאכול.',
+                emoji: '🥪',
+                bgClass: 'bg-amber-500/20 border-amber-500/40 text-amber-100',
+                intro: (n, isF) => isF
+                    ? `בהפסקת האוכל, ${n} הוציאה מהתיק קופסה עם אוכל מיוחד וטעים שהכינו לה בבית.`
+                    : `בהפסקת האוכל, ${n} הוציא מהתיק קופסה עם אוכל מיוחד וטעים שהכינו לו בבית.`,
+                event: (n, isF) => isF
+                    ? `ילד שישב קרוב הצביע על הקופסה שלה ואמר בקול רם: "איכס, איזה ריח! מה זה הדבר המוזר הזה שאת אוכלת?"`
+                    : `ילד שישב קרוב הצביע על הקופסה שלו ואמר בקול רם: "איכס, איזה ריח! מה זה הדבר המוזר הזה שאתה אוכל?"`,
+                bad1: {
+                    title: 'לזרוק עליו את האוכל', icon: 'zap', type: 'bad',
+                    text: (n, isF) => isF ? `${n} כל כך כעסה, שהיא דחפה את הקופסה בכוח והאוכל נפל לרצפה ולכלך את שניהם.` : `${n} כל כך כעס, שהוא דחף את הקופסה בכוח והאוכל נפל לרצפה ולכלך את שניהם.`,
+                    result: (n, isF) => isF ? `שתיהם כעסו, הכיתה התלכלכה, ו-${n} נשארה גם בלי אוכל כל היום.` : `שניהם כעסו, הכיתה התלכלכה, ו-${n} נשאר גם בלי אוכל כל היום.`
+                },
+                bad2: {
+                    title: 'לסגור את הקופסה בבושה', icon: 'frown', type: 'bad',
+                    text: (n, isF) => isF ? `${n} התביישה מאוד, סגרה מהר את הקופסה והכניסה אותה חזרה לתיק בלי לאכול כלום.` : `${n} התבייש מאוד, סגר מהר את הקופסה והכניס אותה חזרה לתיק בלי לאכול כלום.`,
+                    result: (n, isF) => isF ? `היא נשארה רעבה, עייפה ועצובה עד סוף הלימודים בגלל מה שאותו ילד אמר.` : `הוא נשאר רעב, עייף ועצוב עד סוף הלימודים בגלל מה שאותו ילד אמר.`
+                },
+                good1: {
+                    title: 'להגיד בגאווה שזה טעים', icon: 'message-circle', type: 'good',
+                    text: (n, isF) => isF ? `${n} ענתה לו בביטחון: "זה אוכל שאני מאוד אוהבת וטעים לי. אתה לא חייב להסתכל."` : `${n} ענה לו בביטחון: "זה אוכל שאני מאוד אוהב וטעים לי. אתה לא חייב להסתכל."`,
+                    result: (n, isF) => isF ? `הילד השתתק והפסיק להציק. ${n} סיימה לאכול בכיף את האוכל האהוב עליה.` : `הילד השתתק והפסיק להציק. ${n} סיים לאכול בכיף את האוכל האהוב עליו.`
+                },
+                good2: {
+                    title: 'לעבור לשבת עם חברים', icon: 'hand-heart', type: 'good',
+                    text: (n, isF) => isF ? `${n} לקחה את הקופסה שלה ועברה לשולחן אחר, שם ישבו חברות שתמיד מכבדות אותה.` : `${n} לקח את הקופסה שלו ועבר לשולחן אחר, שם ישבו חברים שתמיד מכבדים אותו.`,
+                    result: (n, isF) => isF ? `היא נהנתה מההפסקה עם ילדות שנעים לה איתן, ולא נתנה למילה רעה להרוס לה.` : `הוא נהנה מההפסקה עם ילדים שנעים לו איתם, ולא נתן למילה רעה להרוס לו.`
+                }
+            }
+        };
+
+        // --- Logic & Navigation ---
+        function goToScreen(screenId) {
+            sfx.click();
+            document.querySelectorAll('main > section').forEach(s => {
+                s.classList.remove('active-screen');
+                s.classList.add('hidden-screen');
+            });
+            document.getElementById('screen-' + screenId).classList.remove('hidden-screen');
+            document.getElementById('screen-' + screenId).classList.add('active-screen');
+            window.scrollTo(0, 0);
+
+            // Trigger Specific Screen Logic
+            if (screenId === 'character-selection') renderCharacters();
+            if (screenId === 'story-selection') renderStories();
+            if (screenId === 'story-intro') renderStoryIntro();
+            if (screenId === 'story-event') renderStoryEvent();
+            if (screenId === 'emotion-question') resetEmotionScreen();
+            if (screenId === 'action-question') renderActions();
+        }
+
+        function renderCharacters() {
+            const grid = document.getElementById('char-selection-grid');
+            grid.innerHTML = '';
+            characters.forEach(char => {
+                grid.innerHTML += `
+                    <div onclick="selectCharacter('${char.id}')" class="interactive-card bg-slate-800 border-2 border-slate-700 hover:border-indigo-500 rounded-3xl p-6 flex flex-col items-center gap-3 text-center shadow-lg">
+                        <div class="text-6xl">${char.emoji}</div>
+                        <h3 class="font-bold text-xl text-white">${char.name}</h3>
+                        <p class="text-sm text-slate-400">${char.role}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function selectCharacter(id) {
+            state.charId = id;
+            state.charObj = characters.find(c => c.id === id);
+            goToScreen('story-selection');
+        }
+
+        function renderStories() {
+            const grid = document.getElementById('story-selection-grid');
+            grid.innerHTML = '';
+            Object.values(stories).forEach(story => {
+                grid.innerHTML += `
+                    <div onclick="selectStory('${story.id}')" class="interactive-card bg-slate-800 border-2 border-slate-700 hover:border-indigo-500 rounded-3xl p-5 flex items-center gap-5 text-right shadow-md">
+                        <div class="text-5xl flex items-center justify-center shrink-0 w-20 h-20 rounded-[1.5rem] border shadow-inner ${story.bgClass}">
+                            ${story.emoji}
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-xl text-white mb-1">${story.title}</h3>
+                            <p class="text-sm text-slate-400">${story.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function selectStory(id) {
+            state.storyId = id;
+            state.storyObj = stories[id];
+            goToScreen('story-intro');
+        }
+
+        function renderStoryIntro() {
+            const isF = state.charObj.gender === 'f';
+            const name = state.charObj.name;
+            document.getElementById('scene-intro-icon').innerText = state.storyObj.emoji;
+            document.getElementById('story-intro-text').innerText = state.storyObj.intro(name, isF);
+        }
+
+        function renderStoryEvent() {
+            const isF = state.charObj.gender === 'f';
+            const name = state.charObj.name;
+            document.getElementById('scene-event-icon').innerText = '🤔';
+            document.getElementById('story-event-text').innerText = state.storyObj.event(name, isF);
+        }
+
+        function resetEmotionScreen() {
+            document.getElementById('emotion-feedback').classList.add('hidden');
+            document.getElementById('emotion-next-step').classList.add('hidden');
+            document.getElementById('emotion-next-step').classList.remove('flex');
+        }
+
+        function selectEmotion(emotion) {
+            sfx.success();
+            const feedback = document.getElementById('emotion-feedback');
+            feedback.innerText = `זה בסדר גמור להרגיש ${emotion}. זה טבעי וקורה לכולם! עכשיו בואו נחשוב מה לעשות כדי לשפר את המצב.`;
+            feedback.classList.remove('hidden');
+            
+            const nextStep = document.getElementById('emotion-next-step');
+            nextStep.classList.remove('hidden');
+            nextStep.classList.add('flex');
+        }
+
+        function renderActions() {
+            const grid = document.getElementById('actions-grid');
+            const story = state.storyObj;
+            const acts = [story.bad1, story.bad2, story.good1, story.good2];
+            // Shuffle acts
+            acts.sort(() => Math.random() - 0.5);
+            
+            grid.innerHTML = '';
+            acts.forEach((act, index) => {
+                grid.innerHTML += `
+                    <button onclick="handleAction('${act.title}', '${act.type}', ${index})" class="btn-friendly bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 rounded-[2rem] p-6 flex items-center justify-center gap-4 text-center">
+                        <i data-lucide="${act.icon}" class="w-8 h-8 text-indigo-400"></i>
+                        <h4 class="font-bold text-xl text-white">${act.title}</h4>
+                    </button>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function handleAction(title, type, index) {
+            sfx.click();
+            const isF = state.charObj.gender === 'f';
+            const name = state.charObj.name;
+            const story = state.storyObj;
+            
+            // Find which action was selected based on title matching
+            const allActs = [story.bad1, story.bad2, story.good1, story.good2];
+            const selectedAct = allActs.find(a => a.title === title);
+
+            document.getElementById('consequence-text').innerText = selectedAct.result(name, isF);
+
+            const reflection = document.getElementById('consequence-reflection');
+            const nextBtn = document.getElementById('consequence-next-btn');
+
+            if (type === 'bad') {
+                sfx.wrong();
+                document.getElementById('scene-consequence-icon').innerText = '🌧️';
+                reflection.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+                renderTryAgain(); // Prepare next screen
+            } else {
+                sfx.success();
+                document.getElementById('scene-consequence-icon').innerText = '☀️';
+                reflection.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+            }
+
+            goToScreen('consequence');
+        }
+
+        function renderTryAgain() {
+            const grid = document.getElementById('try-again-grid');
+            const story = state.storyObj;
+            
+            grid.innerHTML = `
+                <button onclick="playBetterOutcome('${story.good1.title}')" class="btn-friendly bg-slate-800 border-2 border-emerald-600 hover:bg-slate-750 rounded-[2rem] p-6 flex items-center gap-4 text-right">
+                    <div class="text-4xl shrink-0">🌟</div>
+                    <div class="flex flex-col">
+                        <span class="text-sm text-emerald-400 font-bold mb-1">אפשרות מעולה</span>
+                        <span class="font-bold text-xl text-slate-200">${story.good1.title}</span>
+                    </div>
+                </button>
+                <button onclick="playBetterOutcome('${story.good2.title}')" class="btn-friendly bg-slate-800 border-2 border-sky-600 hover:bg-slate-750 rounded-[2rem] p-6 flex items-center gap-4 text-right">
+                    <div class="text-4xl shrink-0">💡</div>
+                    <div class="flex flex-col">
+                        <span class="text-sm text-sky-400 font-bold mb-1">עוד דרך חכמה</span>
+                        <span class="font-bold text-xl text-slate-200">${story.good2.title}</span>
+                    </div>
+                </button>
+            `;
+        }
+
+        function playBetterOutcome(title) {
+            const isF = state.charObj.gender === 'f';
+            const name = state.charObj.name;
+            const story = state.storyObj;
+            const allActs = [story.good1, story.good2];
+            const selectedAct = allActs.find(a => a.title === title);
+
+            document.getElementById('better-outcome-text').innerText = selectedAct.result(name, isF);
+            goToScreen('better-outcome');
+        }
+
+        function resetGame() {
+            sfx.click();
+            state.charId = null;
+            state.storyId = null;
+            goToScreen('welcome');
+        }
+
+        // Modals
+        function openAdultModal() { document.getElementById('adult-guide-modal').classList.remove('hidden'); }
+        function closeAdultModal() { document.getElementById('adult-guide-modal').classList.add('hidden'); }
+
+        // Init icons on load
+        window.onload = () => {
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
